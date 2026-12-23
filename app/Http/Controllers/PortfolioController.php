@@ -9,6 +9,7 @@ use App\Models\VisitorLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class PortfolioController extends Controller
 {
@@ -20,14 +21,25 @@ class PortfolioController extends Controller
             ->exists();
 
         if (! $alreadyRecorded) {
-            VisitorLog::create([
-                'session_id' => $request->session()->getId(),
-                'ip_hash' => $this->hashIp($request->ip()),
-                'path' => '/'.$request->path(),
-                'referrer' => $request->header('referer'),
-                'user_agent' => $request->userAgent(),
-                'visited_at' => now(),
-            ]);
+            // Analytics must never take the homepage down: truncate to the
+            // column lengths (a long Referer used to 500 the page) and
+            // swallow any logging failure.
+            try {
+                VisitorLog::create([
+                    'session_id' => mb_substr($request->session()->getId(), 0, 191),
+                    'ip_hash' => $this->hashIp($request->ip()),
+                    'path' => mb_substr('/'.$request->path(), 0, 191),
+                    'referrer' => $request->header('referer')
+                        ? mb_substr((string) $request->header('referer'), 0, 191)
+                        : null,
+                    'user_agent' => $request->userAgent()
+                        ? mb_substr((string) $request->userAgent(), 0, 1000)
+                        : null,
+                    'visited_at' => now(),
+                ]);
+            } catch (Throwable) {
+                // Ignore: page render continues without the visitor log.
+            }
         }
 
         return Inertia::render('portfolio/index', [
