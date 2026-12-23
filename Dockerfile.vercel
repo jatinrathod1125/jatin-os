@@ -52,7 +52,8 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
 ENV PORT=80
 EXPOSE 80
 
-# SQLite lives in the container filesystem (ephemeral): migrate + seed on
-# every cold start so projects/skills/settings are always present.
-# Contact messages / analytics reset when the instance scales down.
-CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && php -S 0.0.0.0:${PORT:-80} -t public"]
+# Permanent Postgres (Neon via Vercel Marketplace) is used when
+# DB_CONNECTION=pgsql with DB_URL set in Vercel env vars; data then persists
+# across cold starts. SQLite file is only touched for the sqlite fallback.
+# Migrate + seed run on cold start (seeder is idempotent: updateOrCreate).
+CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} && if [ \"${DB_CONNECTION:-sqlite}\" = \"sqlite\" ]; then touch database/database.sqlite; fi && php artisan migrate --force && php artisan db:seed --force && php -S 0.0.0.0:${PORT:-80} -t public"]
