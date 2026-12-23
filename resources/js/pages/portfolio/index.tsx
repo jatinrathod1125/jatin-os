@@ -2,7 +2,6 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     Bot,
-    BriefcaseBusiness,
     CircleUserRound,
     FolderKanban,
     LockKeyhole,
@@ -69,8 +68,8 @@ const applications: Record<AppId, AppConfig> = {
         title: 'About',
         subtitle: 'identity / skills',
         icon: CircleUserRound,
-        position: { x: 235, y: 128 },
-        size: { width: 720, height: 520 },
+        position: { x: 150, y: 84 },
+        size: { width: 760, height: 560 },
     },
     assistant: {
         title: 'ORBIT Assistant',
@@ -102,21 +101,33 @@ const applications: Record<AppId, AppConfig> = {
     },
 };
 
-const startingWindows: Record<AppId, WindowState> = {
-    terminal: { open: true, minimized: false, zIndex: 12 },
-    projects: { open: false, minimized: false, zIndex: 11 },
-    about: { open: false, minimized: false, zIndex: 10 },
-    assistant: { open: true, minimized: false, zIndex: 13 },
-    contact: { open: false, minimized: false, zIndex: 10 },
-    settings: { open: false, minimized: false, zIndex: 10 },
-    music: { open: false, minimized: false, zIndex: 10 },
-};
+// First paint is identity, not a chatbot: About opens by default.
+// On phones only About opens (windows are full-screen there); on desktop
+// Terminal sits beside it. ORBIT opens on demand from the dock.
+function startingWindows(): Record<AppId, WindowState> {
+    const desktop = typeof window !== 'undefined' && window.innerWidth >= 768;
+
+    return {
+        terminal: { open: desktop, minimized: false, zIndex: 12 },
+        projects: { open: false, minimized: false, zIndex: 11 },
+        about: { open: true, minimized: false, zIndex: 13 },
+        assistant: { open: false, minimized: false, zIndex: 10 },
+        contact: { open: false, minimized: false, zIndex: 10 },
+        settings: { open: false, minimized: false, zIndex: 10 },
+        music: { open: false, minimized: false, zIndex: 10 },
+    };
+}
 
 export default function Portfolio({ projects, skills, profile }: Props) {
     const page = usePage<{ auth: { user: User | null } }>();
     const user = page.props.auth.user;
     const nextZ = useRef(13);
-    const [booting, setBooting] = useState(true);
+    // Boot plays on the first visit only; repeat visits go straight in.
+    const [booting, setBooting] = useState(
+        () =>
+            typeof window === 'undefined' ||
+            window.localStorage.getItem('jatin-os-booted') !== '1',
+    );
     const [glow, setGlow] = useState(true);
     const [windows, setWindows] = useState(startingWindows);
     const [time, setTime] = useState(() => formatTime());
@@ -127,7 +138,10 @@ export default function Portfolio({ projects, skills, profile }: Props) {
         return () => window.clearInterval(timer);
     }, []);
 
-    const completeBoot = useCallback(() => setBooting(false), []);
+    const completeBoot = useCallback(() => {
+        window.localStorage.setItem('jatin-os-booted', '1');
+        setBooting(false);
+    }, []);
 
     const focus = (app: AppId) => {
         nextZ.current += 1;
@@ -161,12 +175,15 @@ export default function Portfolio({ projects, skills, profile }: Props) {
 
     return (
         <>
-            <Head title="Jatin OS | Laravel Developer Portfolio" />
+            <Head title="Jatin Rathod — Laravel Developer + AI Product Builder" />
             <main
                 className={`relative h-screen min-h-[620px] overflow-hidden bg-[#030812] text-slate-100 ${
                     glow ? 'os-glow' : ''
                 }`}
             >
+                <h1 className="sr-only">
+                    Jatin Rathod — Laravel Developer + AI Product Builder
+                </h1>
                 <div className="os-grid absolute inset-0 opacity-45" />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_18%,rgba(124,58,237,0.19),transparent_30%),radial-gradient(circle_at_25%_74%,rgba(6,182,212,0.18),transparent_33%)]" />
                 <div className="os-scanlines pointer-events-none absolute inset-0 z-[90] opacity-20" />
