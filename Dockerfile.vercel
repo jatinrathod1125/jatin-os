@@ -55,5 +55,8 @@ EXPOSE 80
 # Permanent Postgres (Neon via Vercel Marketplace) is used when
 # DB_CONNECTION=pgsql with DB_URL set in Vercel env vars; data then persists
 # across cold starts. SQLite file is only touched for the sqlite fallback.
-# Migrate + seed run on cold start (seeder is idempotent: updateOrCreate).
-CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} && if [ -n \"${DATABASE_URL:-}\" ]; then export DB_URL=\"$DATABASE_URL\" DB_CONNECTION=pgsql; fi && if [ \"${DB_CONNECTION:-sqlite}\" = \"sqlite\" ]; then touch database/database.sqlite; fi && php artisan migrate --force && php artisan db:seed --force && php -S 0.0.0.0:${PORT:-80} -t public"]
+# Migrate + seed run on cold start (seeder is firstOrCreate: it never
+# overwrites admin edits or the admin password).
+# APP_KEY must be set (stable) in Vercel env vars; it is NOT auto-generated,
+# so sessions/2FA/passkeys survive cold starts.
+CMD ["sh", "-c", "if [ -n \"${DATABASE_URL:-}\" ]; then export DB_URL=\"$DATABASE_URL\" DB_CONNECTION=pgsql; fi && if [ \"${DB_CONNECTION:-sqlite}\" = \"sqlite\" ]; then touch database/database.sqlite; fi && php artisan migrate --force && php artisan db:seed --force && PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT:-80} -t public"]
