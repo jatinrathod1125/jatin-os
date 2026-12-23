@@ -17,11 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libsqlite3-dev \
         libicu-dev \
     && docker-php-ext-install \
-        pdo \
         pdo_mysql \
         pdo_pgsql \
-        pdo_sqlite \
-        sqlite3 \
         mbstring \
         exif \
         pcntl \
