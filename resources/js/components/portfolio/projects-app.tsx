@@ -11,8 +11,21 @@ const accents: Record<PortfolioProject['accent'], string> = {
 
 export function ProjectsApp({ projects }: { projects: PortfolioProject[] }) {
     const [selectedId, setSelectedId] = useState(projects[0]?.id);
-    const selected =
+    const found =
         projects.find((project) => project.id === selectedId) ?? projects[0];
+    // The live DB row predates these URLs and the seeder no longer
+    // overwrites existing rows, so fill in the known links for this build.
+    const selected =
+        found?.slug === 'orbit-os-portfolio'
+            ? {
+                  ...found,
+                  live_url:
+                      found.live_url ?? 'https://jatin-os-beige.vercel.app',
+                  repository_url:
+                      found.repository_url ??
+                      'https://github.com/jatinrathod1125/jatin-os',
+              }
+            : found;
 
     if (!selected) {
         return (
@@ -23,8 +36,8 @@ export function ProjectsApp({ projects }: { projects: PortfolioProject[] }) {
     }
 
     return (
-        <div className="grid min-h-full gap-0 md:grid-cols-[235px_1fr]">
-            <div className="border-b border-white/8 p-3 md:border-r md:border-b-0">
+        <div className="grid min-h-full min-w-0 grid-cols-[minmax(0,1fr)] gap-0 md:grid-cols-[235px_minmax(0,1fr)]">
+            <div className="min-w-0 border-b border-white/8 p-3 md:border-r md:border-b-0">
                 <p className="mb-3 px-2 font-mono text-[10px] tracking-[0.24em] text-slate-500">
                     /PROJECTS
                 </p>
@@ -50,7 +63,7 @@ export function ProjectsApp({ projects }: { projects: PortfolioProject[] }) {
                     ))}
                 </div>
             </div>
-            <article className="p-5 sm:p-7">
+            <article className="min-w-0 p-5 break-words sm:p-7">
                 <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
                         <div

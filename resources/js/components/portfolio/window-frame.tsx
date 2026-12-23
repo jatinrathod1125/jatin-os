@@ -32,10 +32,18 @@ export function WindowFrame({
     const controls = useDragControls();
     const reduceMotion = useReducedMotion();
     const [canDrag, setCanDrag] = useState(false);
+    const [viewport, setViewport] = useState({ width: 1440, height: 900 });
+    const [dragging, setDragging] = useState(false);
 
     useEffect(() => {
         const media = window.matchMedia('(min-width: 768px)');
-        const update = () => setCanDrag(media.matches);
+        const update = () => {
+            setCanDrag(media.matches);
+            setViewport({
+                width: window.innerWidth,
+                height: window.innerHeight,
+            });
+        };
 
         update();
         media.addEventListener('change', update);
@@ -43,12 +51,25 @@ export function WindowFrame({
         return () => media.removeEventListener('change', update);
     }, []);
 
+    // Clamp the designed position/size into the actual viewport so windows
+    // never open (or drag) off-screen on tablet/small desktop screens.
+    const width = Math.min(size.width, Math.max(320, viewport.width - 24));
+    const height = Math.min(size.height, Math.max(320, viewport.height - 150));
+    const left = Math.min(
+        Math.max(12, position.x),
+        Math.max(12, viewport.width - width - 12),
+    );
+    const top = Math.min(
+        Math.max(56, position.y),
+        Math.max(56, viewport.height - height - 92),
+    );
+
     const style = {
         zIndex,
-        '--window-left': `${position.x}px`,
-        '--window-top': `${position.y}px`,
-        '--window-width': `${size.width}px`,
-        '--window-height': `${size.height}px`,
+        '--window-left': `${left}px`,
+        '--window-top': `${top}px`,
+        '--window-width': `${width}px`,
+        '--window-height': `${height}px`,
     } as CSSProperties;
 
     const startDragging = (event: PointerEvent<HTMLDivElement>) => {
@@ -65,6 +86,15 @@ export function WindowFrame({
             dragControls={controls}
             dragListener={false}
             dragMomentum={false}
+            dragConstraints={{
+                left: 12 - left,
+                right: viewport.width - width - 12 - left,
+                top: 56 - top,
+                bottom: viewport.height - height - 92 - top,
+            }}
+            dragElastic={0.04}
+            onDragStart={() => setDragging(true)}
+            onDragEnd={() => setDragging(false)}
             onPointerDown={() => onFocus(app)}
             initial={
                 reduceMotion
@@ -79,7 +109,7 @@ export function WindowFrame({
             }
             transition={{ type: 'spring', stiffness: 330, damping: 28 }}
             style={style}
-            className="absolute inset-x-3 top-16 bottom-20 flex flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#071221]/92 shadow-[0_28px_80px_rgba(0,0,0,0.5),0_0_35px_rgba(15,216,255,0.07)] backdrop-blur-2xl md:inset-auto md:top-[var(--window-top)] md:left-[var(--window-left)] md:h-[var(--window-height)] md:w-[var(--window-width)]"
+            className={`absolute inset-x-3 top-16 bottom-20 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}  rounded-2xl border border-white/12 bg-[#071221]/92 shadow-[0_28px_80px_rgba(0,0,0,0.5),0_0_35px_rgba(15,216,255,0.07)] backdrop-blur-2xl md:inset-auto md:top-[var(--window-top)] md:left-[var(--window-left)] md:h-[var(--window-height)] md:w-[var(--window-width)]`}
         >
             <div
                 onPointerDown={startDragging}
