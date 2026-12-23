@@ -1,0 +1,61 @@
+# Jatin OS (Laravel 13 + Inertia) on Vercel Container Runtime.
+# Vercel builds this image, stores it in VCR and serves it as a Function.
+# The server must listen on $PORT (Vercel default: 80).
+
+FROM php:8.4-fpm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        curl \
+        zip \
+        unzip \
+        libpng-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libpq-dev \
+        libsqlite3-dev \
+        libicu-dev \
+    && docker-php-ext-install \
+        pdo \
+        pdo_mysql \
+        pdo_pgsql \
+        pdo_sqlite \
+        sqlite3 \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        zip \
+        intl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Node 22 for the Vite build (Wayfinder shells out to php artisan, so PHP
+# must be present in the same image while assets are built).
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+WORKDIR /var/www
+
+COPY . .
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && npm ci --no-audit --no-fund \
+    && npm run build \
+    && rm -rf node_modules \
+    && mkdir -p storage/framework/cache storage/framework/sessions \
+        storage/framework/views storage/logs bootstrap/cache database \
+    && touch database/database.sqlite \
+    && chmod -R 777 storage bootstrap/cache database
+
+ENV PORT=80
+EXPOSE 80
+
+# SQLite lives in the container filesystem (ephemeral): migrate + seed on
+# every cold start so projects/skills/settings are always present.
+# Contact messages / analytics reset when the instance scales down.
+CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && php -S 0.0.0.0:${PORT:-80} -t public"]
