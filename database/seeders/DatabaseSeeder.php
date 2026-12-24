@@ -67,6 +67,18 @@ class DatabaseSeeder extends Seeder
                 'featured' => true,
                 'sort_order' => 3,
             ],
+            [
+                'title' => 'JM Company ERP',
+                'slug' => 'jmcompany-erp',
+                'tagline' => 'Multi-tenant CRM/ERP SaaS with 65 modules — AI menu import, POS, invoice designer, CRM, inventory, HR, reports.',
+                'description' => 'Large Laravel SaaS like CafePro/Petpooja: every business gets its own tenant URL, setup wizard, menu photo/PDF AI import into products, POS billing with KOT and kitchen display, invoice designer with GST/thermal print, CRM with loyalty and WhatsApp campaigns, inventory and purchase, staff attendance and payroll, reports, analytics, notifications, backup and a public WhatsApp storefront. 65 modules, all live with demo tenants.',
+                'tech_stack' => ['Laravel', 'PHP', 'Blade', 'Tailwind CSS', 'jQuery', 'Alpine.js', 'Chart.js', 'Multi-tenant SaaS'],
+                'accent' => 'indigo',
+                'live_url' => 'https://jmcompany-erp.vercel.app',
+                'repository_url' => 'https://github.com/jatinrathod1125/jmcompany-erp',
+                'featured' => true,
+                'sort_order' => 4,
+            ],
         ])->each(fn (array $project) => Project::updateOrCreate(
             ['slug' => $project['slug']],
             [...$project, 'published' => true],
