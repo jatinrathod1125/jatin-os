@@ -45,29 +45,23 @@ class DatabaseSeeder extends Seeder
                 'sort_order' => 1,
             ],
             [
-                'title' => 'Pulse Analytics Console',
-                'slug' => 'pulse-analytics-console',
-                'tagline' => 'A privacy-minded dashboard for visitor and interaction signals.',
-                'description' => 'Aggregates visits, inbound messages and assistant usage into an admin-only interface, demonstrating authorization, Eloquent querying and product metrics.',
-                'tech_stack' => ['Laravel', 'MySQL', 'Inertia', 'React'],
+                'title' => 'Laravel Blade CRUD — Product Manager',
+                'slug' => 'laravel-blade-crud',
+                'tagline' => 'Complete product CRUD with Blade, Tailwind CSS and jQuery AJAX live search, pagination and image upload.',
+                'description' => 'Interview-ready Laravel project covering resource controllers, route model binding, Form Request validation, Blade layouts and shared form partials, Eloquent scopes, pagination with query string, file upload handling, seeders/factories and feature tests. jQuery AJAX for live search, filter, pagination and delete without page reload.',
+                'tech_stack' => ['Laravel 11', 'PHP', 'Blade', 'Tailwind CSS', 'jQuery', 'MySQL'],
                 'accent' => 'violet',
-                'featured' => false,
+                'repository_url' => 'https://github.com/jatinrathod1125/laravel-blade-crud',
+                'featured' => true,
                 'sort_order' => 2,
             ],
-            [
-                'title' => 'Context AI Helpdesk',
-                'slug' => 'context-ai-helpdesk',
-                'tagline' => 'Portfolio-grounded answers with a dependable offline fallback.',
-                'description' => 'Uses server-side AI calls with constrained portfolio context and stores conversation history for later review without exposing secret keys in the client.',
-                'tech_stack' => ['Responses API', 'Laravel HTTP', 'Validation', 'React'],
-                'accent' => 'emerald',
-                'featured' => false,
-                'sort_order' => 3,
-            ],
-        ])->each(fn (array $project) => Project::firstOrCreate(
+        ])->each(fn (array $project) => Project::updateOrCreate(
             ['slug' => $project['slug']],
             [...$project, 'published' => true],
         ));
+
+        // Remove old dummy projects replaced by real work.
+        Project::whereIn('slug', ['pulse-analytics-console', 'context-ai-helpdesk'])->delete();
 
         collect([
             ['name' => 'Laravel', 'category' => 'Backend', 'level' => 93, 'summary' => 'APIs, queues, authorization and Eloquent architecture', 'sort_order' => 1],
