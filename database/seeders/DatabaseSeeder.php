@@ -55,6 +55,18 @@ class DatabaseSeeder extends Seeder
                 'featured' => true,
                 'sort_order' => 2,
             ],
+            [
+                'title' => 'API Health Monitor',
+                'slug' => 'api-health-monitor',
+                'tagline' => 'Website/API uptime monitor with scheduled checks, response-time charts, incident log and uptime % — 30+ free APIs monitored live.',
+                'description' => 'Medium-level Laravel project that monitors websites and APIs like real production tools. Scheduled artisan command pings every monitor at its own interval using the Laravel Http client, records status code and response time, opens/closes incidents on down/recovery, and shows a dark dashboard with uptime % (24h/7d), average response time and a Chart.js response-time graph. jQuery AJAX for check-now, live search, delete and auto-refresh.',
+                'tech_stack' => ['Laravel', 'PHP', 'Blade', 'Tailwind CSS', 'jQuery', 'Chart.js', 'Scheduler'],
+                'accent' => 'emerald',
+                'live_url' => 'https://api-health-monitor-six.vercel.app',
+                'repository_url' => 'https://github.com/jatinrathod1125/api-health-monitor',
+                'featured' => true,
+                'sort_order' => 3,
+            ],
         ])->each(fn (array $project) => Project::updateOrCreate(
             ['slug' => $project['slug']],
             [...$project, 'published' => true],
